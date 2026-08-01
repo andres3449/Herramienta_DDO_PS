@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Reglas de Alarmas — Pad Steam Duplica Digital</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #171e2e;
+    --panel2: #1e2740;
+    --border: #2a3550;
+    --text: #e6ebf5;
+    --text-dim: #93a0bd;
+    --accent: #22c55e;
+    --accent-dim: #14532d;
+    --danger: #ef4444;
+    --danger-dim: #450a0a;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 24px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin: 0 0 24px;
+    line-height: 1.5;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin: 0 0 4px;
+  }
+  .card .hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    min-height: 20px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 6px 5px 12px;
+    font-size: 12.5px;
+    font-family: Consolas, monospace;
+  }
+  .chip button {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 50%;
+  }
+  .chip button:hover { background: var(--danger-dim); }
+  .chip.empty {
+    color: var(--text-dim);
+    font-style: italic;
+    border-style: dashed;
+  }
+  .add-row {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"] {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: Consolas, monospace;
+  }
+  input[type="text"]:focus { outline: 1.5px solid var(--accent); border-color: var(--accent); }
+  button.btn {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: #bbf7d0;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  button.btn:hover { background: #166534; }
+  button.btn.secondary {
+    background: var(--panel2);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  button.btn.secondary:hover { border-color: var(--text-dim); }
+  button.btn.danger {
+    background: var(--danger-dim);
+    border-color: var(--danger);
+    color: #fecaca;
+  }
+  button.btn.big {
+    width: 100%;
+    padding: 14px;
+    font-size: 14.5px;
+    margin-top: 6px;
+  }
+
+  .recipe-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .recipe-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .recipe-card-head input[type="text"] {
+    font-weight: 700;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .field-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-dim);
+    margin: 10px 0 6px;
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    padding: 20px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  pre.preview {
+    background: #0a0e17;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+    max-height: 340px;
+    overflow-y: auto;
+    color: #a7f3d0;
+    font-family: Consolas, monospace;
+    white-space: pre;
+  }
+  details summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 4px 0;
+  }
+  details summary:hover { color: var(--text); }
+
+  .status-line {
+    font-size: 12.5px;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+  .status-line.ok { color: var(--accent); }
+  .status-line.err { color: var(--danger); }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚙ Reglas de Alarmas — Duplica Digital Pad Steam</h1>
+  <p class="subtitle">
+    Configura acá qué variables se excluyen de alarma (siempre, o solo bajo ciertas recetas) y descarga
+    los 5 dashboards (Completo, Impacta, Lavadora 1, Lavadora 2, Vaporizador) ya con esa configuración
+    aplicada, listos para reimportar en Grafana. El resto de cada dashboard (reloj, banner, zonas, etc.)
+    no se toca.
+  </p>
+
+  <div class="card">
+    <h2>0. Variables disponibles (opcional)</h2>
+    <p class="hint">
+      Carga un JSON con la lista de variables conocidas (formato <code>{"variables": ["Tension M12", ...]}</code>
+      o simplemente un array <code>["Tension M12", ...]</code>) para tener autocompletado al escribir en los
+      campos de abajo, en vez de tipear a mano. Es opcional — igual puedes escribir cualquier texto aunque no
+      esté en la lista.
+    </p>
+    <div class="add-row">
+      <input type="file" id="vars-json-file" accept="application/json,.json" style="flex:1; padding:7px;" />
+      <button class="btn secondary" onclick="document.getElementById('vars-json-file').value=''; clearKnownVars();">Limpiar</button>
+    </div>
+    <div class="status-line" id="vars-status"></div>
+    <datalist id="known-vars"></datalist>
+  </div>
+
+  <div class="card">
+    <h2>1. Variables base (excluidas siempre, en cualquier receta)</h2>
+    <p class="hint">Texto en minúsculas que se busca dentro del nombre de la variable (ej. "tension" apaga Tension M12, M13, M15...).</p>
+    <div id="base-vars-list" class="chip-row"></div>
+    <div class="add-row">
+      <input type="text" id="base-var-input" list="known-vars" placeholder="ej. temperatura salida" />
+      <button class="btn" onclick="addBaseVar()">+ Agregar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Excepciones por receta</h2>
+    <p class="hint">Cada grupo aplica solo si la receta activa coincide con alguno de sus nombres. Se evalúan en orden; gana el primero que matchee.</p>
+    <div id="recipe-groups"></div>
+    <div class="empty-state" id="recipe-empty" style="display:none;">Sin recetas configuradas todavía. Agrega una abajo.</div>
+    <button class="btn secondary" onclick="addRecipeGroup()">+ Agregar receta</button>
+  </div>
+
+  <div class="card">
+    <h2>Vista previa del código generado</h2>
+    <details>
+      <summary>Función isAlarmExcluded (Impacta / Lavadora 1 / Lavadora 2 / Vaporizador)</summary>
+      <pre class="preview" id="preview-function"></pre>
+    </details>
+    <details style="margin-top:8px;">
+      <summary>Bloque inline (Completo)</summary>
+      <pre class="preview" id="preview-inline"></pre>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>3. Descargar</h2>
+    <p class="hint">Genera los 5 archivos dashboard.json con esta configuración aplicada sobre los moldes originales.</p>
+    <button class="btn big" onclick="generateAndDownloadAll()">⬇ Generar y descargar los 5 dashboards</button>
+    <div class="status-line" id="status"></div>
+  </div>
+
+  <p class="footer-note">
+    Herramienta 100% local — todo corre en tu navegador, nada se sube a ningún servidor.<br/>
+    Los 5 moldes (JSON completos de cada dashboard) están embebidos en este mismo archivo HTML.
+  </p>
+</div>
+
+<script type="application/json" id="mold-completo">__MOLD_COMPLETO__</script>
+<script type="application/json" id="mold-impacta">__MOLD_IMPACTA__</script>
+<script type="application/json" id="mold-lavadora1">__MOLD_LAVADORA1__</script>
+<script type="application/json" id="mold-lavadora2">__MOLD_LAVADORA2__</script>
+<script type="application/json" id="mold-vaporizador">__MOLD_VAPORIZADOR__</script>
+
+<script>
+// =====================================================================
+// ESTADO
+// =====================================================================
+var baseVars = [];
+var recipeGroups = []; // { name, match: [...], exclusions: [...] }
+var knownVars = [];
+
+// =====================================================================
+// CARGA DE VARIABLES DISPONIBLES (JSON externo, opcional)
+// =====================================================================
+function clearKnownVars() {
+  knownVars = [];
+  document.getElementById('known-vars').innerHTML = '';
+  document.getElementById('vars-status').className = 'status-line';
+  document.getElementById('vars-status').textContent = '';
+}
+
+function setKnownVars(list, sourceLabel) {
+  knownVars = list.slice().sort(function(a, b) { return a.localeCompare(b); });
+  var dl = document.getElementById('known-vars');
+  dl.innerHTML = '';
+  knownVars.forEach(function(v) {
+    var opt = document.createElement('option');
+    opt.value = v;
+    dl.appendChild(opt);
+  });
+  var status = document.getElementById('vars-status');
+  status.className = 'status-line ok';
+  status.textContent = '✔ ' + knownVars.length + ' variables cargadas' + (sourceLabel ? ' (' + sourceLabel + ')' : '') + ' — ya aparecen como sugerencias al escribir.';
+}
+
+document.getElementById('vars-json-file').addEventListener('change', function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var parsed = JSON.parse(ev.target.result);
+      var list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.variables) ? parsed.variables : null);
+      if (!list) throw new Error('El JSON debe ser un array, o un objeto con la propiedad "variables" (array).');
+      setKnownVars(list, file.name);
+    } catch (err) {
+      var status = document.getElementById('vars-status');
+      status.className = 'status-line err';
+      status.textContent = '✖ Error leyendo el archivo: ' + err.message;
+    }
+  };
+  reader.readAsText(file);
+});
+
+// =====================================================================
+// RENDER: variables base
+// =====================================================================
+function renderBaseVars() {
+  var el = document.getElementById('base-vars-list');
+  el.innerHTML = '';
+  if (baseVars.length === 0) {
+    var span = document.createElement('span');
+    span.className = 'chip empty';
+    span.textContent = 'sin variables agregadas';
+    el.appendChild(span);
+    return;
+  }
+  baseVars.forEach(function(v, idx) {
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    var txt = document.createElement('span');
+    txt.textContent = v;
+    var btn = document.createElement('button');
+    btn.textContent = '×';
+    btn.onclick = function() { baseVars.splice(idx, 1); renderBaseVars(); renderPreview(); };
+    chip.appendChild(txt);
+    chip.appendChild(btn);
+    el.appendChild(chip);
+  });
+}
+
+function addBaseVar() {
+  var input = document.getElementById('base-var-input');
+  var val = input.value.trim().toLowerCase();
+  if (!val) return;
+  if (baseVars.indexOf(val) === -1) baseVars.push(val);
+  input.value = '';
+  input.focus();
+  renderBaseVars();
+  renderPreview();
+}
+document.getElementById('base-var-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addBaseVar();
+});
+
+// =====================================================================
+// RENDER: recetas
+// =====================================================================
+function addRecipeGroup() {
+  recipeGroups.push({ name: '', match: [], exclusions: [] });
+  renderRecipeGroups();
+}
+
+function removeRecipeGroup(gi) {
+  recipeGroups.splice(gi, 1);
+  renderRecipeGroups();
+  renderPreview();
+}
+
+function addMatch(gi) {
+  var input = document.getElementById('match-input-' + gi);
+  var val = input.value.trim().toUpperCase();
+  if (!val) return;
+  recipeGroups[gi].match.push(val);
+  input.value = '';
+  renderRecipeGroups();
+  renderPreview();
+}
+
+function removeMatch(gi, mi) {
+  recipeGroups[gi].match.splice(mi, 1);
+  renderRecipeGroups();
+  renderPreview();
+}
+
+function addExclusion(gi) {
+  var input = document.getElementById('excl-input-' + gi);
+  var val = input.value.trim().toLowerCase();
+  if (!val) return;
+  recipeGroups[gi].exclusions.push(val);
+  input.value = '';
+  renderRecipeGroups();
+  renderPreview();
+}
+
+function removeExclusion(gi, ei) {
+  recipeGroups[gi].exclusions.splice(ei, 1);
+  renderRecipeGroups();
+  renderPreview();
+}
+
+function updateGroupName(gi, val) {
+  recipeGroups[gi].name = val;
+  renderPreview();
+}
+
+function chipRow(items, onRemove, emptyLabel) {
+  var row = document.createElement('div');
+  row.className = 'chip-row';
+  if (items.length === 0) {
+    var span = document.createElement('span');
+    span.className = 'chip empty';
+    span.textContent = emptyLabel;
+    row.appendChild(span);
+    return row;
+  }
+  items.forEach(function(v, idx) {
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    var txt = document.createElement('span');
+    txt.textContent = v;
+    var btn = document.createElement('button');
+    btn.textContent = '×';
+    btn.onclick = function() { onRemove(idx); };
+    chip.appendChild(txt);
+    chip.appendChild(btn);
+    row.appendChild(chip);
+  });
+  return row;
+}
+
+function renderRecipeGroups() {
+  var container = document.getElementById('recipe-groups');
+  var emptyState = document.getElementById('recipe-empty');
+  container.innerHTML = '';
+
+  emptyState.style.display = recipeGroups.length === 0 ? 'block' : 'none';
+
+  recipeGroups.forEach(function(group, gi) {
+    var card = document.createElement('div');
+    card.className = 'recipe-card';
+
+    // Head: nombre + eliminar
+    var head = document.createElement('div');
+    head.className = 'recipe-card-head';
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.placeholder = 'Nombre del grupo (ej. DESCRUDADO)';
+    nameInput.value = group.name;
+    nameInput.oninput = function() { updateGroupName(gi, this.value); };
+    var delBtn = document.createElement('button');
+    delBtn.className = 'btn danger';
+    delBtn.textContent = 'Eliminar receta';
+    delBtn.onclick = function() { removeRecipeGroup(gi); };
+    head.appendChild(nameInput);
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    // Match names
+    var matchLabel = document.createElement('div');
+    matchLabel.className = 'field-label';
+    matchLabel.textContent = 'Coincide con receta (texto exacto en mayúsculas, ej. LAVADO DESENCOLADO)';
+    card.appendChild(matchLabel);
+    card.appendChild(chipRow(group.match, function(mi) { removeMatch(gi, mi); }, 'sin nombres de receta'));
+    var matchAddRow = document.createElement('div');
+    matchAddRow.className = 'add-row';
+    var matchInput = document.createElement('input');
+    matchInput.type = 'text';
+    matchInput.id = 'match-input-' + gi;
+    matchInput.placeholder = 'ej. LAVADO DESENCOLADO';
+    matchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') addMatch(gi); });
+    var matchAddBtn = document.createElement('button');
+    matchAddBtn.className = 'btn secondary';
+    matchAddBtn.textContent = '+ Agregar';
+    matchAddBtn.onclick = function() { addMatch(gi); };
+    matchAddRow.appendChild(matchInput);
+    matchAddRow.appendChild(matchAddBtn);
+    card.appendChild(matchAddRow);
+
+    // Exclusions
+    var exclLabel = document.createElement('div');
+    exclLabel.className = 'field-label';
+    exclLabel.textContent = 'Variables que se excluyen en esta receta (además de las base)';
+    card.appendChild(exclLabel);
+    card.appendChild(chipRow(group.exclusions, function(ei) { removeExclusion(gi, ei); }, 'sin excepciones'));
+    var exclAddRow = document.createElement('div');
+    exclAddRow.className = 'add-row';
+    var exclInput = document.createElement('input');
+    exclInput.type = 'text';
+    exclInput.id = 'excl-input-' + gi;
+    exclInput.setAttribute('list', 'known-vars');
+    exclInput.placeholder = 'ej. caudal peroxido';
+    exclInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') addExclusion(gi); });
+    var exclAddBtn = document.createElement('button');
+    exclAddBtn.className = 'btn secondary';
+    exclAddBtn.textContent = '+ Agregar';
+    exclAddBtn.onclick = function() { addExclusion(gi); };
+    exclAddRow.appendChild(exclInput);
+    exclAddRow.appendChild(exclAddBtn);
+    card.appendChild(exclAddRow);
+
+    container.appendChild(card);
+  });
+}
+
+// =====================================================================
+// GENERADORES DE CÓDIGO (mismo criterio que el generador Python)
+// =====================================================================
+function buildFunctionStyle() {
+  var baseVarsLines = baseVars.map(function(v) { return '    "' + v + '"'; }).join(',\n');
+  if (!baseVarsLines) baseVarsLines = '    /* sin variables base */';
+
+  var recipeBlocks = recipeGroups
+    .filter(function(g) { return g.match.length > 0; })
+    .map(function(group) {
+      var matchExpr = group.match.map(function(m) { return 'rU.includes("' + m + '")'; }).join(' || ');
+      var checks = group.exclusions.map(function(x) { return '    if (dL.includes("' + x + '")) return true;'; }).join('\n');
+      var comment = group.exclusions.length
+        ? '  // ' + (group.name || '(sin nombre)') + ' -> base + ' + group.exclusions.join(', ')
+        : '  // ' + (group.name || '(sin nombre)') + ' -> nada mas que la base';
+      return comment + '\n  if (' + matchExpr + ') {\n' + checks + (checks ? '\n' : '') + '    return false;\n  }';
+    })
+    .join('\n\n');
+
+  return (
+    'function isAlarmExcluded(desc, receta) {\n' +
+    '  var dL = (desc || "").toLowerCase();\n' +
+    '  var rU = String(receta || "").toUpperCase();\n' +
+    '\n' +
+    '  // BASE: siempre desactivadas, en cualquier receta\n' +
+    '  var baseVars = [\n' + baseVarsLines + '\n  ];\n' +
+    '  for (var i = 0; i < baseVars.length; i++) {\n' +
+    '    if (dL.includes(baseVars[i])) return true;\n' +
+    '  }\n' +
+    '\n' +
+    (recipeBlocks ? recipeBlocks + '\n\n' : '') +
+    '  return false;\n' +
+    '}'
+  );
+}
+
+function buildInlineStyle() {
+  var baseVarsInline = baseVars.map(function(v) { return '"' + v + '"'; }).join(', ') || '/* sin variables base */';
+
+  var branches = recipeGroups
+    .filter(function(g) { return g.match.length > 0; })
+    .map(function(group, idx) {
+      var matchExpr = group.match.map(function(m) { return 'rUpper.includes("' + m + '")'; }).join(' || ');
+      var checkParts = group.exclusions.map(function(x) { return 'dLower.includes("' + x + '")'; });
+      group.exclusions.forEach(function(x) {
+        if (x.indexOf('-') !== -1) {
+          checkParts.push('dNorm.includes("' + x.replace(/-/g, '') + '")');
+        }
+      });
+      var checksExpr = checkParts.length ? checkParts.join(' ||\n                         ') : 'false';
+      var kw = idx === 0 ? 'if' : 'else if';
+      return (
+        '                  ' + kw + ' (' + matchExpr + ') {\n' +
+        '                     if (' + checksExpr + ') error = false;\n' +
+        '                  }'
+      );
+    })
+    .join('\n\n');
+
+  return (
+    '                var dLower = desc.toLowerCase();\n' +
+    "                var dNorm = dLower.replace(/[\\s\\-_\\u2013\\u2014]/g, '');\n" +
+    '                var rUpper = String(receta).toUpperCase();\n' +
+    '\n' +
+    '                // 1. Exclusiones Globales\n' +
+    '                var baseVars = [\n' +
+    '                  ' + baseVarsInline + '\n' +
+    '                ];\n' +
+    '                for(var e=0; e<baseVars.length; e++) {\n' +
+    '                   if(dLower.includes(baseVars[e])) error = false;\n' +
+    '                }\n' +
+    '\n' +
+    '                // 2. Excepciones adicionales por Receta\n' +
+    '                if (error) {\n' +
+    (branches || '                  /* sin recetas configuradas */') + '\n' +
+    '                }\n' +
+    '            }'
+  );
+}
+
+function renderPreview() {
+  document.getElementById('preview-function').textContent = buildFunctionStyle();
+  document.getElementById('preview-inline').textContent = buildInlineStyle();
+}
+
+// =====================================================================
+// PARCHEO DE LOS MOLDES JSON
+// =====================================================================
+function getMoldRaw(id) {
+  return document.getElementById(id).textContent;
+}
+
+function patchFunctionStyleJSON(rawText) {
+  var d = JSON.parse(rawText);
+  var targetPanel = null;
+  d.panels.forEach(function(p) {
+    var code = (p.options && p.options.onRender) || '';
+    if (code && code.indexOf('isAlarmExcluded') !== -1) targetPanel = p;
+  });
+  if (!targetPanel) throw new Error('isAlarmExcluded no encontrado en el molde');
+
+  var code = targetPanel.options.onRender;
+  var start = code.indexOf('function isAlarmExcluded');
+  var end = code.indexOf('\nfunction setTag', start);
+  if (start === -1 || end === -1) throw new Error('No se pudo ubicar el bloque a reemplazar (molde modificado)');
+
+  targetPanel.options.onRender = code.slice(0, start) + buildFunctionStyle() + code.slice(end);
+  return JSON.stringify(d, null, 2);
+}
+
+function patchCompletoJSON(rawText) {
+  var d = JSON.parse(rawText);
+  var targetPanel = null;
+  d.panels.forEach(function(p) {
+    var code = (p.options && p.options.onRender) || '';
+    if (code && code.indexOf('baseVars') !== -1) targetPanel = p;
+  });
+  if (!targetPanel) throw new Error('baseVars no encontrado en el molde de Completo');
+
+  var code = targetPanel.options.onRender;
+  var startMarker = '                var dLower = desc.toLowerCase();';
+  var endMarker = '\n\n            if (error) {\n              anyAlarm = true;';
+  var start = code.indexOf(startMarker);
+  var end = code.indexOf(endMarker, start);
+  if (start === -1 || end === -1) throw new Error('No se pudo ubicar el bloque a reemplazar en Completo (molde modificado)');
+
+  targetPanel.options.onRender = code.slice(0, start) + buildInlineStyle() + code.slice(end);
+  return JSON.stringify(d, null, 2);
+}
+
+function downloadText(filename, text) {
+  var blob = new Blob([text], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+}
+
+function generateAndDownloadAll() {
+  var status = document.getElementById('status');
+  try {
+    var outputs = [
+      { name: 'Completo-dashboard.json', text: patchCompletoJSON(getMoldRaw('mold-completo')) },
+      { name: 'Impacta-dashboard.json', text: patchFunctionStyleJSON(getMoldRaw('mold-impacta')) },
+      { name: 'Lavadora1-dashboard.json', text: patchFunctionStyleJSON(getMoldRaw('mold-lavadora1')) },
+      { name: 'Lavadora2-dashboard.json', text: patchFunctionStyleJSON(getMoldRaw('mold-lavadora2')) },
+      { name: 'Vaporizador-dashboard.json', text: patchFunctionStyleJSON(getMoldRaw('mold-vaporizador')) },
+    ];
+    outputs.forEach(function(o, i) {
+      setTimeout(function() { downloadText(o.name, o.text); }, i * 350);
+    });
+    status.className = 'status-line ok';
+    status.textContent = '✔ Generando y descargando los 5 archivos...';
+  } catch (err) {
+    status.className = 'status-line err';
+    status.textContent = '✖ Error: ' + err.message;
+  }
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+renderBaseVars();
+renderRecipeGroups();
+renderPreview();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "_comment": "Fuente unica de verdad para las reglas de exclusion de alarmas de Pad Steam. Editar aca y correr generate_alarm_rules.py para regenerar el onRender de los 5 dashboards (Completo, Impacta, Lavadora 1, Lavadora 2, Vaporizador).",
+
+  "base_vars": [
+    "temperatura salida",
+    "presion tanque",
+    "temperatura tanque",
+    "volumen",
+    "pick up",
+    "nivel",
+    "tension"
+  ],
+
+  "recipe_groups": [
+    {
+      "name": "DESCRUDADO",
+      "match": ["DESCRUDADO"],
+      "exclusions": [
+        "caudal peroxido",
+        "concentracion peroxido"
+      ]
+    },
+    {
+      "name": "LAVADO DESENCOLADO / LAVADO NEUTRALIZADO",
+      "match": ["LAVADO DESENCOLADO", "LAVADO NEUTRALIZADO"],
+      "exclusions": [
+        "caudal soda",
+        "caudal peroxido",
+        "caudal clarite",
+        "temperatura camara superior",
+        "m15-16",
+        "m15-m16",
+        "m17-18",
+        "m17-m18",
+        "concentracion peroxido",
+        "concentracion soda"
+      ]
+    }
+  ]
+}
